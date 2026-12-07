@@ -348,9 +348,15 @@ class applecolorflags extends rcube_plugin
             rcube::write_log('errors', 'applecolorflags: no uids resolved, POST=' . json_encode($_POST));
         }
 
+        $row_ids = [];
         foreach ((array) $uids as $folder => $folder_uids) {
             if (empty($folder_uids)) {
                 continue;
+            }
+
+            // List rows are keyed "<uid>-<folder>" in multi-folder (search) mode
+            foreach ((array) $folder_uids as $u) {
+                $row_ids[] = $multifolder ? $u . '-' . $folder : $u;
             }
 
             if ($color === 'none') {
@@ -362,7 +368,7 @@ class applecolorflags extends rcube_plugin
 
         if ($ok) {
             $this->rc->output->command('plugin.applecolorflags.done', [
-                'uid'   => rcube_utils::get_input_value('_uid', rcube_utils::INPUT_POST),
+                'uid'   => implode(',', $row_ids),
                 'color' => $color,
             ]);
         } else {
